@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EBOMAF - Alcotest Journalier</title>
+    <!-- Simple Form Icon as Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230095da' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'></path><polyline points='14 2 14 8 20 8'></polyline><line x1='16' y1='13' x2='8' y2='13'></line><line x1='16' y1='17' x2='8' y2='17'></line><polyline points='10 9 9 9 8 9'></polyline></svg>">
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <!-- jsPDF Library (Local for offline support) -->
+    <script src="jspdf.umd.min.js"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').then(registration => {
+            console.log('SW registered: ', registration);
+          }).catch(registrationError => {
+            console.log('SW registration failed: ', registrationError);
+          });
+        });
+      }
+    </script>
+</head>
+<body>
+    <div id="app">
+        <!-- HEADER -->
+        <header>
+            <div class="logo-container">
+                <img src="assets/logo.png" alt="EBOMAF Logo" id="app-logo" style="max-height: 80px; width: auto;">
+            </div>
+            <h1>Rapport d’alcotest journalier</h1>
+        </header>
+
+        <main id="main-content">
+            <!-- VIEW: START (Contrôleur) -->
+            <section id="view-start" class="view active">
+                <div class="card">
+                    <h2>Configuration</h2>
+                    <div class="form-group">
+                        <label for="controller-name">Nom du contrôleur</label>
+                        <input type="text" id="controller-name" placeholder="Ex: Jean Dupont">
+                    </div>
+                    <div class="form-group">
+                        <label for="today-date">Date du jour</label>
+                        <input type="date" id="today-date" readonly>
+                    </div>
+                    <button id="btn-start" class="btn btn-primary">Commencer la journée</button>
+                </div>
+            </section>
+
+            <!-- VIEW: FORM (Chauffeur) -->
+            <section id="view-form" class="view">
+                <div class="card">
+                    <h2 id="form-title">Nouveau Contrôle</h2>
+                    
+                    <div class="form-group">
+                        <label for="driver-name">Nom du chauffeur</label>
+                        <input type="text" id="driver-name" placeholder="Nom complet">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="driver-phone">Numéro de téléphone</label>
+                        <input type="tel" id="driver-phone" placeholder="00 00 00 00">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vehicle-plate">Plaque du véhicule</label>
+                        <input type="text" id="vehicle-plate" placeholder="AA-000-BB">
+                    </div>
+
+                    <div class="photo-section">
+                        <label>Photo du chauffeur (Carré)</label>
+                        <div class="photo-upload" id="photo-driver-upload">
+                            <input type="file" id="input-driver-photo" accept="image/*" capture="camera" hidden>
+                            <div class="preview" id="preview-driver">
+                                <span>Prendre la photo</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-section">
+                        <label>Résultat du test</label>
+                        <div class="result-buttons">
+                            <button type="button" class="btn-result btn-negatif" data-result="NEGATIF">NÉGATIF</button>
+                            <button type="button" class="btn-result btn-positif" data-result="POSITIF">POSITIF</button>
+                        </div>
+                        <input type="hidden" id="test-result">
+                    </div>
+
+                    <div class="photo-section">
+                        <label>Preuve photo du résultat</label>
+                        <div class="photo-upload" id="photo-result-upload">
+                            <input type="file" id="input-result-photo" accept="image/*" capture="camera" hidden>
+                            <div class="preview" id="preview-result">
+                                <span>Prendre la photo</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button id="btn-next" class="btn btn-secondary">Chauffeur Suivant</button>
+                        <button id="btn-summary" class="btn btn-primary">Terminer et Soumettre</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: SUMMARY (Liste) -->
+            <section id="view-summary" class="view">
+                <div class="card">
+                    <h2>Résumé de la journée</h2>
+                    <div id="drivers-list">
+                        <!-- Liste générée dynamiquement -->
+                    </div>
+                    <div class="summary-actions">
+                        <button id="btn-add-more" class="btn btn-secondary">Ajouter un chauffeur</button>
+                        <button id="btn-generate-pdf" class="btn btn-success">Générer le PDF final</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- NOTIFICATION / TOAST -->
+        <div id="toast" class="hidden"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
