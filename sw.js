@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ebomaf-alcotest-v1';
+const CACHE_NAME = 'ebomaf-alcotest-v2';
 const urlsToCache = [
   './',
   './index.html',
