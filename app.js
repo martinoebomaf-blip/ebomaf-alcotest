@@ -172,7 +172,7 @@ function renderSummary() {
         return;
     }
 
-    state.drivers.forEach(d => {
+    state.drivers.forEach((d, index) => {
         const item = document.createElement('div');
         item.className = 'driver-item';
         item.innerHTML = `
@@ -180,10 +180,36 @@ function renderSummary() {
                 <h3>${d.driverName}</h3>
                 <p>${d.vehiclePlate} - ${d.timestamp}</p>
             </div>
-            <span class="badge badge-${d.result.toLowerCase()}">${d.result}</span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="badge badge-${d.result.toLowerCase()}">${d.result}</span>
+                <button class="btn-delete" data-index="${index}" style="background: none; border: none; color: #dc3545; cursor: pointer; padding: 5px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                </button>
+            </div>
         `;
         list.appendChild(item);
     });
+
+    document.querySelectorAll('.btn-delete').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const index = e.currentTarget.getAttribute('data-index');
+            deleteReport(index);
+        });
+    });
+}
+
+function deleteReport(index) {
+    if (confirm("Êtes-vous sûr de vouloir supprimer ce rapport ?")) {
+        state.drivers.splice(index, 1);
+        try {
+            localStorage.setItem('ebomaf_reports', JSON.stringify(state.drivers));
+            renderSummary();
+            showToast("Rapport supprimé.");
+        } catch (e) {
+            console.error("Storage error:", e);
+            showToast("Erreur lors de la suppression.");
+        }
+    }
 }
 
 function showToast(message) {
